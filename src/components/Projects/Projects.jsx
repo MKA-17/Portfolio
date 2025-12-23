@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 import ProjectCard from './ProjectCard'
 
 
-export default async function Projects() {
+export default function Projects() {
   const [projectData, setProjectData] = useState(null)
 
   useEffect(() => {
