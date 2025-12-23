@@ -2,6 +2,7 @@
 
 import ProjectsList from '@/components/CreateProject/ProjectsList';
 import { useFileUploader } from '@/custom/useFirebaseHook';
+import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 
 
@@ -60,31 +61,24 @@ export default function CreateProject() {
         console.log("Form submitted with data:", formData, imageFile);
         if(!formData.image) return setSubmitMsg(()=>"image not uploaded")
         setIsLoading(()=>true)
-        fetch(`/api/project`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json", // Setting the Content-Type header to JSON
-        },
-        body: JSON.stringify({...formData, password}), // Fix: Use contactForm instead of 'contactForm'
-        cache: "no-cache",
-    })
-        .then(resp => resp.json())
-        .then(data => {
-            setSubmitMsg(data.message)
-            setIsLoading(()=>false)
-            // if(data.success) setFormData(()=>({
-            //     title: "",
-            //     url: "",
-            //     image: "",
-            //     description: "",
-            //     techStack: []
-            // })) 
-        })
-        .catch(err => {
-            console.error("err:",  );
-            setSubmitMsg("Server Error"); // Fix: Correct the syntax for setting the error message
-            setIsLoading(()=>false);
-        });
+        try {
+          const resp = await fetch(`/api/project`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ ...formData, password }),
+            cache: "no-cache",
+          });
+
+          const data = await resp.json();
+          setSubmitMsg(data.message)
+        } catch (err) {
+          console.error("err:", err);
+          setSubmitMsg("Server Error");
+        } finally {
+          setIsLoading(()=>false)
+        }
         
       };
 
@@ -128,7 +122,15 @@ export default function CreateProject() {
       <label className="block mb-4">
         <span className="text-gray-700">Image:</span>
         <input required type="file" accept="image/*" onChange={handleImageChange} className="mt-1 p-2 block w-full rounded-md border-gray-300" />
-        {imagePreview && <img src={imagePreview} alt="Preview" className="mt-2 max-w-full h-auto" />}
+        {imagePreview && (
+          <Image
+            src={imagePreview}
+            alt="Preview"
+            width={640}
+            height={360}
+            className="mt-2 max-w-full h-auto"
+          />
+        )}
         {uploadPercent && <span>Upload: {uploadPercent}</span>}
       </label>
 
@@ -139,7 +141,7 @@ export default function CreateProject() {
 
       <label className="block mb-4">
         <span className="text-gray-700">Tech Stack:</span>
-        <textarea name="description" value={formData.techStack.join(",")} onChange={(e)=>{
+        <textarea name="techStack" value={formData.techStack.join(",")} onChange={(e)=>{
             setFormData(prev=>({
                 ...prev,
                 techStack: e.target.value.split(",") 

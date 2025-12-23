@@ -15,43 +15,39 @@ export default function Contact() {
 
     const handleSubmit = async(e) => {
         e.preventDefault();
-        if(contactForm.message)
+        if(!contactForm.message) return;
 
-        {
-            setSubmitMsg("")
-            setIsLoading(()=>true)
-            fetch(`api/contact`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json", // Setting the Content-Type header to JSON
-            },
-            body: JSON.stringify(contactForm), // Fix: Use contactForm instead of 'contactForm'
-            cache: "no-cache",
-        })
-            .then(resp => resp.json())
-            .then(data => {
-                setSubmitMsg(data.message)
-                setIsLoading(()=>false)
-                if(data.success) setContactForm(()=>({
-                    name: "",
-                    email: "",
-                    message: ""
-                })) 
+        setSubmitMsg("")
+        setIsLoading(()=>true)
+
+        try {
+            const resp = await fetch(`/api/contact`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(contactForm),
+                cache: "no-cache",
             })
-            .catch(err => {
-                console.error("err:",  );
-                setSubmitMsg("Server Error"); // Fix: Correct the syntax for setting the error message
-                setIsLoading(()=>false);
-            });
-        
-}
-        console.log(contactForm);
+            const data = await resp.json()
+            setSubmitMsg(data.message)
+            if(data.success) setContactForm(()=>({
+                name: "",
+                email: "",
+                message: ""
+            })) 
+        } catch (err) {
+            console.error("err:", err);
+            setSubmitMsg("Server Error");
+        } finally {
+            setIsLoading(()=>false);
+        }
     };
 
     return (
         <div id="contact" className="container mx-auto my-28 text-center  py-20"  >
             <h2 className="text-3xl font-bold mb-6 underline">Contact Me</h2>
-            <p className="text-lg mb-6">Let's connect and discuss your project.</p>
+            <p className="text-lg mb-6">Let&apos;s connect and discuss your project.</p>
             <section className="py-16   text-white">
                 <form
                     id="contactForm"

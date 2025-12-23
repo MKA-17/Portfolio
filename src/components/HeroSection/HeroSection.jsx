@@ -34,7 +34,7 @@ export default function HeroSection() {
           Greetings!
         </motion.h1>
         <motion.h1 className="md:text-7xl text-4xl font-bold mb-4" variants={variants} initial="initial" animate="animate">
-          I'm M KHIZAR ASLAM
+          I&apos;m M KHIZAR ASLAM
         </motion.h1>
         <motion.p className="text-2xl m3:text-4xl" variants={variants} initial="initial" animate="animate">
           Full Stack Developer 

@@ -1,35 +1,34 @@
-import React from 'react'
+ "use client"
+
+import React, { useEffect, useState } from 'react'
 import ProjectCard from './ProjectCard'
 
 
-const fetchData = async () => {
-  try {
-    const response = await fetch(`${process.env.DOMAIN_NAME}/api/project`, {
-      method: "GET",
-      cache: "no-store"
-    });
+export default async function Projects() {
+  const [projectData, setProjectData] = useState(null)
 
-    if (!response.ok) {
-      return  "Failed to fetch products";
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const response = await fetch(`/api/project`, {
+          method: "GET",
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch products");
+        }
+
+        const data = await response.json();
+        setProjectData(data)
+      } catch (error) {
+        console.error("Error fetching products:", error?.message || error);
+      }
     }
 
-    const data = await response.json();
+    fetchData()
+  }, [])
 
-
-    return data; 
-  } catch (error) {
-    console.error("Error fetching products:", error.message);
-    return error;
-  }
-};
-
-
-
-
-
-export default async function Projects() {
-  const projectData = await fetchData();
-  // console.log("projects: ", projectData)
   return (
     <section id="project" className="  py-16">
   
